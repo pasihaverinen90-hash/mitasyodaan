@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' https:; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Mitä sitä söisi</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body class="locked">
+  <header class="top">
+    <a class="brand" href="#/">Mitä sitä söisi</a>
+    <nav id="nav">
+      <a href="#/" data-route="/">Ruokalista</a>
+      <a href="#/reseptit" data-route="/reseptit">Reseptit <span class="count" id="count-active"></span></a>
+      <a href="#/piilotetut" data-route="/piilotetut">Ei jatkossa <span class="count" id="count-hidden"></span></a>
+    </nav>
+  </header>
+  <main id="app"><p class="hint">Ladataan…</p></main>
+  <footer class="foot" id="foot" hidden></footer>
+  <noscript><p>Sivu tarvitsee JavaScriptin.</p></noscript>
+</body>
+</html>

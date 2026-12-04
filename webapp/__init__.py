@@ -7,7 +7,6 @@ oletuksena se kuuntelee vain paikallista osoitetta eikä siinä ole kirjautumist
 from __future__ import annotations
 
 import math
-import re
 import os
 import secrets
 from pathlib import Path
@@ -18,6 +17,7 @@ from flask import Flask, abort, flash, g, redirect, render_template, request, ur
 from collector.db import Database
 from collector.normalize import COURSES
 
+from . import formatting
 from .planner import CHOICES, MAX_ITEMS, Planner
 
 PAGE_SIZE = 40
@@ -43,30 +43,9 @@ def create_app(db_path: str | Path | None = None) -> Flask:
             conn.close()
 
     # --- apufunktiot templateille ----------------------------------------------------------
-    @app.template_filter("minutes")
-    def minutes_filter(value):
-        if not value:
-            return None
-        h, m = divmod(int(value), 60)
-        return f"{h} h {m} min" if h and m else (f"{h} h" if h else f"{m} min")
-
-    @app.template_filter("fi_numbers")
-    def fi_numbers(text):
-        """Desimaalipiste pilkuksi näytössä: "0.5 tl" -> "0,5 tl"."""
-        return re.sub(r"(?<!\d\.)(\d)\.(\d)", r"\1,\2", text or "")
-
-    @app.template_filter("servings")
-    def servings_filter(text):
-        return f"{text} annosta" if text and text.strip().isdigit() else text
-
-    @app.template_filter("total_time")
-    def total_time_filter(r):
-        """Kokonaisaika; jos sitä ei ole ilmoitettu, valmistelu + kypsennys (kuten haussa)."""
-        if r["total_time_min"]:
-            return r["total_time_min"]
-        if r["prep_time_min"] and r["cook_time_min"]:
-            return r["prep_time_min"] + r["cook_time_min"]
-        return None
+    for name, func in (("minutes", formatting.minutes), ("fi_numbers", formatting.fi_numbers),
+                       ("servings", formatting.servings), ("total_time", formatting.total_time)):
+        app.add_template_filter(func, name)
 
     @app.context_processor
     def helpers():

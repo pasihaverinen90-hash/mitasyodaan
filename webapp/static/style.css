@@ -149,3 +149,18 @@ button[disabled] { opacity: .45; cursor: default; }
 .plan-new { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
 .plan-new form { margin: 0; }
 .plan-status { margin: 12px 0; }
+
+/* Pages-versio (site/): salasanasivu ja alatunniste */
+body.locked .top nav { display: none; }
+.unlock { display: grid; gap: 14px; max-width: 380px; margin: 40px auto; }
+.unlock h1 { margin: 0; }
+.unlock p { margin: 0; }
+.unlock label { display: grid; gap: 4px; font-size: .9rem; color: var(--muted); }
+.unlock label.check { display: inline-flex; color: var(--text); font-size: 1rem; }
+.unlock input[type="password"] {
+  font: inherit; padding: 10px 12px; min-height: 44px; color: var(--text);
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+}
+.error { color: var(--danger); }
+.foot { max-width: 720px; margin: 0 auto; padding: 0 16px 32px; color: var(--muted); font-size: .85rem; }
+.foot button.link { font-size: inherit; color: var(--muted); }

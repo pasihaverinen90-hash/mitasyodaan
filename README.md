@@ -7,6 +7,8 @@ Perheen oma apu arkiruokien suunnitteluun. Projektissa on kaksi osaa:
   SQLite-tietokantaan `data/recipes.db`.
 - **Käyttöliittymä** (`webapp/`) on selainsovellus. Sillä arvotaan seuraavat ruoat
   sekä selataan, haetaan ja karsitaan reseptejä.
+- **Pages-versio** (`site/`) on samat toiminnot GitHub Pagesissa: reseptit salattuina,
+  ja sivu kysyy salasanan.
 
 ## Asennus
 
@@ -17,7 +19,8 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Testit: `python -m unittest discover -s tests -t .`
+Testit: `python -m unittest discover -s tests -t .` ja selainversion logiikka
+`node --test tests/js/*.test.mjs` (vaatii Node.js:n).
 
 ## Käyttöliittymä (`webapp/`)
 
@@ -85,6 +88,49 @@ Arvonnan säännöt ovat tiedostossa `webapp/planner.py`:
   1. Arvottu ruoka vaihtuu: sama ruoka ei tule takaisin.
   2. Kahden edellisen listan ruokia ei toisteta.
   3. Listalle tulee eri pääraaka-aineita.
+
+## Pages-versio (`site/`)
+
+Selainversio julkaistaan GitHub Pagesiin: https://pasihaverinen90-hash.github.io/mitasyodaan/
+
+GitHub Pages näyttää vain staattisia tiedostoja, ja sivu on julkinen. Siksi:
+
+- Reseptikirjasto on salattuna tiedostossa `site/data.bin`. Salaus on AES-256-GCM, ja avain
+  johdetaan salasanasta PBKDF2-HMAC-SHA256:lla (600 000 kierrosta). Sivu kysyy salasanan
+  kerran kullakin laitteella. Ilman salasanaa sivulla näkyy vain salasanalomake.
+- Salasana on tiedostossa `.pages-salasana`, joka ei mene gittiin. Salattu tiedosto on
+  kenen tahansa ladattavissa, joten salasanan on oltava pitkä (vähintään 12 merkkiä).
+- Ruokalista ja "Ei jatkossa" -merkinnät tallentuvat selaimeen (localStorage). Ne eivät
+  siirry Codespacesin tietokantaan eivätkä toiselle laitteelle itsestään. **Jaa lista**
+  tekee linkin, jolla ruokalistan saa toiselle laitteelle.
+- Pages-versiossa reseptejä ei voi poistaa pysyvästi.
+
+Reseptien päivitys Pagesiin:
+
+```bash
+python -m webapp.pages          # vie ja salaa data/recipes.db -> site/data.bin
+git add site && git commit -m "Päivitä reseptit" && git push
+```
+
+GitHub Actions (`.github/workflows/pages.yml`) julkaisee `site/`-kansion, kun se muuttuu.
+
+Salasanan vaihto (salasana ei näy näytöllä):
+
+```bash
+read -rs -p "Uusi salasana: " P && printf '%s\n' "$P" > .pages-salasana && unset P
+python -m webapp.pages
+```
+
+Kun salasana vaihtuu, laitteet kysyvät uuden salasanan. `--new-salt` vaihtaa avaimen
+ilman salasanan vaihtoa, jolloin laitteet kysyvät salasanan uudelleen.
+
+Tiedostot:
+
+- `app.js`: näkymät
+- `planner.js`: arvonta, samat säännöt kuin `webapp/planner.py`:ssä
+- `library.js`: haku
+- `vault.js`: salauksen purku
+- `style.css`: kopio tiedostosta `webapp/static/style.css`, ja rakennuskomento päivittää sen
 
 ## Reseptien kerääjä (`collector/`)
 

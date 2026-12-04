@@ -105,7 +105,7 @@ class Planner:
         self._pool: dict[int, frozenset[str]] | None = None
 
     # --- reseptien luokittelu ----------------------------------------------------------------
-    def _classified(self, recipe_ids: list[int] | None = None) -> dict[int, tuple[frozenset[str], bool]]:
+    def classified(self, recipe_ids: list[int] | None = None) -> dict[int, tuple[frozenset[str], bool]]:
         """Resepti -> (tunnisteet, kelpaako ruoaksi). Oletuksena kaikki aktiiviset reseptit."""
         if recipe_ids is None:
             cond, params = "r.status = 'active'", []
@@ -133,7 +133,7 @@ class Planner:
     def pool(self) -> dict[int, frozenset[str]]:
         """Arvottavat reseptit ja niiden tunnisteet."""
         if self._pool is None:
-            self._pool = {rid: tags for rid, (tags, meal) in self._classified().items() if meal}
+            self._pool = {rid: tags for rid, (tags, meal) in self.classified().items() if meal}
         return self._pool
 
     # --- ruokalista -----------------------------------------------------------------------------
@@ -165,7 +165,7 @@ class Planner:
                       r.servings_text, r.status
                FROM plan_items p LEFT JOIN recipes r ON r.id = p.recipe_id
                WHERE p.plan_id = ? ORDER BY p.position, p.id""", (plan["id"],)).fetchall()
-        classified = self._classified([r["recipe_id"] for r in rows if r["recipe_id"]])
+        classified = self.classified([r["recipe_id"] for r in rows if r["recipe_id"]])
         out = []
         for r in rows:
             tags = classified.get(r["recipe_id"], (frozenset(), False))[0]
