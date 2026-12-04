@@ -8,9 +8,11 @@
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="{{ url_for('index') }}">Mitä sitä söisi</a>
+    <a class="brand" href="{{ url_for('plan') }}">Mitä sitä söisi</a>
     <nav>
-      <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>
+      <a href="{{ url_for('plan') }}" {% if request.endpoint == 'plan' %}aria-current="page"{% endif %}>
+        Ruokalista</a>
+      <a href="{{ url_for('recipes') }}" {% if request.endpoint == 'recipes' %}aria-current="page"{% endif %}>
         Reseptit <span class="count">{{ counts.active }}</span></a>
       <a href="{{ url_for('hidden') }}" {% if request.endpoint == 'hidden' %}aria-current="page"{% endif %}>
         Ei jatkossa <span class="count">{{ counts.hidden }}</span></a>

@@ -5,8 +5,8 @@ Perheen oma apu arkiruokien suunnitteluun. Projektissa on kaksi osaa:
 
 - **Kerääjä** (`collector/`) kerää reseptejä suomalaisilta reseptisivustoilta
   SQLite-tietokantaan `data/recipes.db`.
-- **Käyttöliittymä** (`webapp/`) on selainsovellus. Sillä reseptejä selataan, haetaan
-  ja karsitaan.
+- **Käyttöliittymä** (`webapp/`) on selainsovellus. Sillä arvotaan seuraavat ruoat
+  sekä selataan, haetaan ja karsitaan reseptejä.
 
 ## Asennus
 
@@ -28,7 +28,8 @@ python -m webapp --port 8000 --db muu.db  # toinen portti tai tietokanta
 
 Codespacesissa sivun saa auki VS Coden Ports-välilehdeltä (portti 5000).
 
-- **Reseptit**: haku, suodattimet ja reseptikortit.
+- **Ruokalista** (etusivu): seuraavien ruokien arvonta, ks. alla.
+- **Reseptit** (`/reseptit`): haku, suodattimet ja reseptikortit.
   - Haku etsii sanoja reseptin nimestä ja aineksista. Jos sanoja on useampi,
     jokaisen pitää löytyä.
   - Haku löytää myös sanan osia: "kana" löytää kanafileen ja kanakeiton. Tunnetut
@@ -37,7 +38,7 @@ Codespacesissa sivun saa auki VS Coden Ports-välilehdeltä (portti 5000).
   - Suodattimet: ruokalaji (myös "Ei tiedossa"), enimmäisaika, lähde ja ruokavalio.
 - **Reseptisivu**: ainekset ruksattavina riveinä ryhmäotsikoineen, valmistusohje,
   ruokavaliot ja linkki alkuperäiseen reseptiin. Kuva ladataan suoraan
-  lähdesivustolta.
+  lähdesivustolta. **Lisää ruokalistalle** lisää reseptin ruokalistalle lukittuna.
 - **Ei jatkossa** piilottaa reseptin listalta.
   - Ilmoituksessa on Kumoa-painike.
   - Piilotetut löytyvät sivulta "Ei jatkossa", josta ne voi palauttaa.
@@ -56,6 +57,34 @@ Ympäristömuuttujat:
 
 - `RESEPTI_DB`: tietokanta, jos `--db`-valintaa ei anneta.
 - `SECRET_KEY`: istuntoavain. Jos sitä ei anneta, avain arvotaan joka käynnistyksellä.
+
+### Ruokalista ja arvonta
+
+**Ruoka loppui – suunnittele seuraavat** arpoo kolme ruokaa. Ruokalista on tallessa
+tietokannassa, joten kaikki näkevät saman listan.
+
+- **Lukitse** pitää ruoan listalla. **Arvo lukitsemattomat uudelleen** vaihtaa muut.
+- **Vaihda** arpoo yhden ruoan uudelleen. Valikosta voi rajata, mitä paikalle
+  arvotaan: mikä vain, kana, jauheliha, liha, kala, kasvisruoka tai keitto.
+- **+ Lisää ruoka** ja **Poista listalta** muuttavat ruokien määrää (enintään 7).
+- **Ei jatkossa** merkitsee ruoan "ei jatkossa" ja arpoo tilalle uuden.
+- Uusi **Ruoka loppui** -painallus korvaa listan. Vanhat listat jäävät tietokantaan.
+
+Arvonnan säännöt ovat tiedostossa `webapp/planner.py`:
+
+- Mukana ovat vain aktiiviset reseptit.
+- Ruoaksi kelpaavat pääruoat ja keitot. Salaatit ja reseptit, joiden ruokalaji ei ole
+  tiedossa, kelpaavat, jos niistä löytyy pääraaka-aine tai ne ovat keittoja.
+- Pääraaka-aine päätellään reseptin nimestä ja ainesten nimistä (`_TAGS`):
+  - Liemet ja kastikkeet, kuten kanaliemi ja kalakastike, eivät ratkaise.
+  - Kasvisruoka tarkoittaa, ettei aineksista löydy lihaa tai kalaa tai että lähde
+    merkitsee reseptin kasvisruoaksi.
+  - Päättely on arvio, eikä sitä tallenneta tietokantaan.
+- Arvonta noudattaa näitä ehtoja tärkeysjärjestyksessä. Ehtoja kevennetään vain, jos
+  sopivia reseptejä ei muuten ole.
+  1. Arvottu ruoka vaihtuu: sama ruoka ei tule takaisin.
+  2. Kahden edellisen listan ruokia ei toisteta.
+  3. Listalle tulee eri pääraaka-aineita.
 
 ## Reseptien kerääjä (`collector/`)
 
@@ -273,8 +302,10 @@ merkinnän voi lisätä taulukkoon, minkä jälkeen ajetaan `python -m collector
 | `recipe_diets` | ruokavaliot |
 | `crawl_queue` | URL-jono ja kunkin URL:n tila: `pending`, `done`, `failed`, `duplicate`, `not_recipe`, `disallowed` tai `rejected` (käyttäjä poisti reseptin) |
 | `crawl_runs` | ajojen loki ja tilastot |
+| `plans` | ruokalistat: voimassa oleva (`archived_at` tyhjä) ja vanhat |
+| `plan_items` | ruokalistan paikat: resepti, rajaus (`choice`) ja lukitus (`locked`) |
 
-Skeeman versio on tallennettu `PRAGMA user_version` -arvoon (nyt 2). Vanha
+Skeeman versio on tallennettu `PRAGMA user_version` -arvoon (nyt 3). Vanha
 tietokanta päivitetään automaattisesti, kun kerääjä tai käyttöliittymä avaa sen.
 Päivitys lisää puuttuvat sarakkeet, eikä olemassa olevia tietoja poisteta. Jos
 tietokanta on luotu ennen tuotemerkkien poistoa, aja `python -m collector normalize`.

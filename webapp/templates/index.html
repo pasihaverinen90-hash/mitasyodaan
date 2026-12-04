@@ -68,8 +68,7 @@
       <span class="card-title">{{ r.name }}</span>
       <span class="meta">
         {{ r.course or 'Ruokalaji ei tiedossa' }}
-        {% set t = r.total_time_min or ((r.prep_time_min + r.cook_time_min) if r.prep_time_min and r.cook_time_min else None) %}
-        {% if t %} · {{ t|minutes }}{% endif %}
+        {% set t = r|total_time %}{% if t %} · {{ t|minutes }}{% endif %}
         · {{ r.source_name }}
       </span>
       {% if r.diets %}

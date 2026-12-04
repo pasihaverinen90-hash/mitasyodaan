@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not items %}
+<section class="hero">
+  <h1>Mitä sitä söisi?</h1>
+  <p>Arvotaan kolme ruokaa reseptikirjastosta. Mieluisat voi lukita ja loput arpoa uudelleen.</p>
+  <form method="post" action="{{ url_for('plan_new') }}">
+    <button class="big">Ruoka loppui – suunnittele seuraavat</button>
+  </form>
+  <p class="hint">Arvonnassa mukana {{ pool_size }} ruokaa.</p>
+</section>
+{% else %}
+<h1>Seuraavat ruoat</h1>
+
+<ol class="plan">
+  {% for it in items %}
+  <li class="slot{% if it.locked %} locked{% endif %}" id="paikka-{{ it.id }}">
+    {% if it.recipe_id %}
+      <a class="slot-main" href="{{ url_for('recipe', recipe_id=it.recipe_id, next=current_url) }}">
+        {% if it.image_url %}
+          <img class="thumb" src="{{ it.image_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+        {% else %}
+          <span class="thumb" aria-hidden="true"></span>
+        {% endif %}
+        <span class="slot-text">
+          <span class="card-title">{{ it.name }}</span>
+          <span class="meta">
+            {{ it.course or 'Ruokalaji ei tiedossa' }}
+            {% set t = it|total_time %}{% if t %} · {{ t|minutes }}{% endif %}
+            {% if it.servings_text %} · {{ it.servings_text|servings }}{% endif %}
+          </span>
+          {% if it.tags %}
+            <span class="chips">{% for tag in it.tags %}<span class="chip">{{ choices[tag]|lower }}</span>{% endfor %}</span>
+          {% endif %}
+          {% if it.status == 'hidden' %}<span class="badge">Merkitty: ei jatkossa</span>{% endif %}
+        </span>
+      </a>
+    {% else %}
+      <p class="slot-empty">Tähän ei löytynyt reseptiä. Vaihda rajausta tai arvo uudelleen.</p>
+    {% endif %}
+
+    <div class="slot-controls">
+      <form method="post" action="{{ url_for('plan_reroll_item', item_id=it.id) }}">
+        <select name="choice" aria-label="Mitä tähän arvotaan" onchange="this.form.requestSubmit()"
+                {% if it.locked %}disabled{% endif %}>
+          {% for key, label in choices.items() %}
+            <option value="{{ key }}" {% if key == it.choice %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button class="secondary" {% if it.locked %}disabled{% endif %}>Vaihda</button>
+      </form>
+      <form method="post" action="{{ url_for('plan_lock', item_id=it.id) }}">
+        <button class="secondary" aria-pressed="{{ 'true' if it.locked else 'false' }}">
+          {% if it.locked %}Lukittu ✓{% else %}Lukitse{% endif %}</button>
+      </form>
+    </div>
+    <div class="slot-extra">
+      {% if it.recipe_id and it.status != 'hidden' %}
+      <form method="post" action="{{ url_for('plan_hide', item_id=it.id) }}">
+        <button class="link" title="Merkitse ruoka: ei jatkossa, ja arvo tilalle uusi">Ei jatkossa</button>
+      </form>
+      {% endif %}
+      <form method="post" action="{{ url_for('plan_remove', item_id=it.id) }}">
+        <button class="link">Poista listalta</button>
+      </form>
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+
+<div class="plan-actions">
+  {% if items|rejectattr('locked')|list %}
+  <form method="post" action="{{ url_for('plan_reroll') }}">
+    <button>Arvo lukitsemattomat uudelleen</button>
+  </form>
+  {% endif %}
+  {% if items|length < max_items %}
+  <form method="post" action="{{ url_for('plan_add') }}">
+    <button class="secondary">+ Lisää ruoka</button>
+  </form>
+  {% endif %}
+</div>
+
+<section class="plan-new">
+  <form method="post" action="{{ url_for('plan_new') }}"
+        onsubmit="return confirm('Arvotaanko kokonaan uusi ruokalista? Nykyinen lista korvataan.');">
+    <button class="secondary">Ruoka loppui – suunnittele seuraavat</button>
+  </form>
+  <p class="hint">Arvonnassa mukana {{ pool_size }} ruokaa. Kahden edellisen listan ruokia vältetään.</p>
+</section>
+{% endif %}
+{% endblock %}

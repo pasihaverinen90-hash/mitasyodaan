@@ -49,6 +49,10 @@ class DebrandTests(unittest.TestCase):
         self.assertEqual(clean_prose("Paista Snellmanin nakit ja lisää Santa Maria Taco Sauce."),
                          "Paista nakit ja lisää Taco Sauce.")
         self.assertEqual(clean_prose("Sekoita voi ja sokeri."), "Sekoita voi ja sokeri.")
+        self.assertEqual(clean_prose("Mehevä Snellman Porsaan lehtipihvi."), "Mehevä Porsaan lehtipihvi.")
+        self.assertEqual(clean_prose("Meillä Snellmanilla hyväksi todettu."), "Meillä hyväksi todettu.")
+        self.assertEqual(clean_prose("Valion ja Arlan tuotteet"), "ja tuotteet")
+        self.assertEqual(clean_prose("Valiokunta ja Arlanda"), "Valiokunta ja Arlanda")  # ei muita sanoja
 
 
 class GroupHeaderTests(unittest.TestCase):

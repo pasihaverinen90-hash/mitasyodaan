@@ -153,8 +153,13 @@ ENGLISH_TERMS = [(re.compile(rf"(?<!\w){re.escape(en)}(?!\w)", re.I), fi)
                  for en, fi in sorted(_ENGLISH_TERMS, key=lambda t: len(t[0]), reverse=True)]
 
 # Ohjeteksteistä poistetaan vain valmistajien nimet (myös taivutetut), ei tuotenimiä.
+# Valmistajien nimet taivutettuina: Snellman, Snellmanin, Snellmanilla, Valion, Arlalta, ...
+_VOWEL_CASES = r"(?:n|a|ta|lla|lta|lle|ssa|sta|an|on)?"
+_CONSONANT_CASES = r"(?:i(?:n|a|lla|lta|lle|ssa|sta|in))?"
 _STEP_BRANDS_RE = re.compile(
-    r"(?<![\w-])(?:Santa Marian?|Snellmanin?|Valion?|Arlan?|Findusin?|Barillan?|Tuopin?)\s*[®™]?(?![\w])\s*"
+    rf"(?<![\w-])(?:Santa Maria{_VOWEL_CASES}|Snellman{_CONSONANT_CASES}|Valio{_VOWEL_CASES}|"
+    rf"Arla{_VOWEL_CASES}|Findus{_CONSONANT_CASES}|Barilla{_VOWEL_CASES}|Tuop(?:pi|in|pia|illa|ilta|ille))"
+    r"\s*[®™]?(?![\w])\s*"
 )
 
 

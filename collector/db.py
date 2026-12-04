@@ -10,7 +10,7 @@ from pathlib import Path
 from .models import Recipe
 from .parsing import normalize_name, normalize_url
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sources (
@@ -116,6 +116,23 @@ CREATE TABLE IF NOT EXISTS crawl_runs (
     arguments   TEXT,
     stats       TEXT
 );
+
+-- Ruokalista (webapp/planner.py): yksi voimassa kerrallaan, vanhat arkistoituina.
+CREATE TABLE IF NOT EXISTS plans (
+    id          INTEGER PRIMARY KEY,
+    created_at  TEXT NOT NULL,
+    archived_at TEXT                              -- NULL = voimassa oleva ruokalista
+);
+
+CREATE TABLE IF NOT EXISTS plan_items (
+    id         INTEGER PRIMARY KEY,
+    plan_id    INTEGER NOT NULL REFERENCES plans(id) ON DELETE CASCADE,
+    position   INTEGER NOT NULL,
+    recipe_id  INTEGER REFERENCES recipes(id) ON DELETE SET NULL,
+    choice     TEXT NOT NULL DEFAULT '',          -- arvonnan rajaus: '' = mikä vain, kana, kala, ...
+    locked     INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_plan_items ON plan_items(plan_id, position);
 """
 
 

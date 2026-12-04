@@ -11,11 +11,20 @@
 
   <p class="meta">
     {{ r.course or 'Ruokalaji ei tiedossa' }}
-    {% set t = r.total_time_min or ((r.prep_time_min + r.cook_time_min) if r.prep_time_min and r.cook_time_min else None) %}
-    {% if t %} · {{ t|minutes }}{% endif %}
+    {% set t = r|total_time %}{% if t %} · {{ t|minutes }}{% endif %}
     {% if r.servings_text %} · {{ r.servings_text|servings }}{% endif %}
   </p>
   <p class="meta">Lähde: <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{{ r.source_name }} ↗</a></p>
+
+  {% if in_plan %}
+    <p class="plan-status"><a href="{{ url_for('plan') }}">Ruokalistalla ✓</a></p>
+  {% elif r.status != 'hidden' %}
+    <form class="plan-status" method="post" action="{{ url_for('plan_add') }}">
+      <input type="hidden" name="recipe_id" value="{{ r.id }}">
+      <input type="hidden" name="next" value="{{ current_url }}">
+      <button>Lisää ruokalistalle</button>
+    </form>
+  {% endif %}
 
   {% if d.diets %}
     <p class="chips">{% for x in d.diets %}<span class="chip">{{ x.diet }}</span>{% endfor %}</p>

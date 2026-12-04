@@ -112,3 +112,40 @@ button.link { background: none; border: none; color: var(--accent); padding: 4px
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); }
 .actions form { margin: 0; }
 .actions .hint { flex-basis: 100%; margin: 0; }
+
+/* Ruokalista */
+.hero { text-align: center; padding: 32px 0 16px; }
+.hero p { color: var(--muted); }
+.hero form { margin: 20px 0 8px; }
+button.big { font-size: 1.1rem; padding: 14px 22px; }
+button[disabled] { opacity: .45; cursor: default; }
+
+.plan { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.slot {
+  display: grid; gap: 10px; padding: 12px 14px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  scroll-margin-top: 72px;
+}
+.slot.locked { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
+.slot-main {
+  display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: center;
+  color: inherit; text-decoration: none;
+}
+.thumb { display: block; width: 72px; height: 72px; border-radius: 8px; object-fit: cover; background: var(--chip); }
+.slot-text { display: grid; gap: 2px; min-width: 0; }
+.slot-empty { margin: 0; color: var(--muted); }
+.slot-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.slot-controls form { margin: 0; display: flex; gap: 8px; }
+.slot-controls select {
+  font: inherit; min-height: 44px; padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text);
+}
+.slot-extra { display: flex; gap: 16px; }
+.slot-extra form { margin: 0; }
+.slot-extra button.link { color: var(--muted); font-size: .9rem; }
+
+.plan-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+.plan-actions form { margin: 0; }
+.plan-new { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+.plan-new form { margin: 0; }
+.plan-status { margin: 12px 0; }
