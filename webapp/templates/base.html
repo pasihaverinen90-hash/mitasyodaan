@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ title }}{% endblock %} · Mitä sitä söisi</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="{{ url_for('index') }}">Mitä sitä söisi</a>
+    <nav>
+      <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>
+        Reseptit <span class="count">{{ counts.active }}</span></a>
+      <a href="{{ url_for('hidden') }}" {% if request.endpoint == 'hidden' %}aria-current="page"{% endif %}>
+        Ei jatkossa <span class="count">{{ counts.hidden }}</span></a>
+    </nav>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        {% if category.startswith('hidden:') %}
+          <div class="flash" role="status">
+            <span>Ei jatkossa: <strong>{{ message }}</strong></span>
+            <form method="post" action="{{ url_for('restore', recipe_id=category.split(':')[1]) }}">
+              <input type="hidden" name="next" value="{{ current_url }}">
+              <button class="link">Kumoa</button>
+            </form>
+          </div>
+        {% else %}
+          <div class="flash" role="status"><span>{{ message }}</span></div>
+        {% endif %}
+      {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

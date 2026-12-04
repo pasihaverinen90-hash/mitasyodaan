@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% if status == 'hidden' %}
+  <p class="hint">Täällä ovat reseptit, jotka on merkitty "ei jatkossa". Ne eivät näy reseptilistassa,
+    mutta ne voi palauttaa.</p>
+{% endif %}
+
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ filters.query or '' }}" placeholder="Hae nimellä tai raaka-aineella"
+         aria-label="Hae nimellä tai raaka-aineella">
+  <details {% if filters.course or filters.diets or filters.max_time or filters.source %}open{% endif %}>
+    <summary>Suodattimet</summary>
+    <div class="filter-grid">
+      <label>Ruokalaji
+        <select name="course">
+          <option value="">Kaikki</option>
+          {% for course, n in facets.courses %}
+            <option value="{{ course or '-' }}" {% if (course or '-') == filters.course %}selected{% endif %}>
+              {{ course or 'Ei tiedossa' }} ({{ n }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Valmistusaika
+        <select name="max_time">
+          <option value="">Mikä tahansa</option>
+          {% for t in time_choices %}
+            <option value="{{ t }}" {% if filters.max_time == t %}selected{% endif %}>enintään {{ t|minutes }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Lähde
+        <select name="source">
+          <option value="">Kaikki</option>
+          {% for key, n in facets.sources %}
+            {% set sid, sname = key.split('|', 1) %}
+            <option value="{{ sid }}" {% if sid == filters.source %}selected{% endif %}>{{ sname }} ({{ n }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      {% if facets.diets %}
+      <fieldset>
+        <legend>Ruokavalio</legend>
+        {% for diet, n in facets.diets %}
+          <label class="check"><input type="checkbox" name="diet" value="{{ diet }}"
+            {% if diet in filters.diets %}checked{% endif %}> {{ diet|capitalize }} ({{ n }})</label>
+        {% endfor %}
+        <p class="hint">Ruokavaliot ovat lähteen ilmoittamia, ja ne puuttuvat osasta reseptejä.</p>
+      </fieldset>
+      {% endif %}
+    </div>
+  </details>
+  <div class="filter-actions">
+    <button type="submit">Hae</button>
+    {% if request.args %}<a href="{{ request.path }}">Tyhjennä</a>{% endif %}
+  </div>
+</form>
+
+<p class="result-count">
+  {% if total %}{{ total }} reseptiä{% if pages > 1 %}, sivu {{ page }}/{{ pages }}{% endif %}
+  {% else %}Ei reseptejä näillä ehdoilla.{% endif %}
+</p>
+
+<ul class="cards">
+  {% for r in rows %}
+  <li class="card">
+    <a class="card-main" href="{{ url_for('recipe', recipe_id=r.id, next=current_url) }}">
+      <span class="card-title">{{ r.name }}</span>
+      <span class="meta">
+        {{ r.course or 'Ruokalaji ei tiedossa' }}
+        {% set t = r.total_time_min or ((r.prep_time_min + r.cook_time_min) if r.prep_time_min and r.cook_time_min else None) %}
+        {% if t %} · {{ t|minutes }}{% endif %}
+        · {{ r.source_name }}
+      </span>
+      {% if r.diets %}
+        <span class="chips">{% for d in r.diets.split(', ') %}<span class="chip">{{ d }}</span>{% endfor %}</span>
+      {% endif %}
+    </a>
+    {% if status == 'active' %}
+      <form method="post" action="{{ url_for('hide', recipe_id=r.id) }}">
+        <input type="hidden" name="next" value="{{ current_url }}">
+        <button class="secondary" title="Merkitse: ei jatkossa">Ei jatkossa</button>
+      </form>
+    {% else %}
+      <form method="post" action="{{ url_for('restore', recipe_id=r.id) }}">
+        <input type="hidden" name="next" value="{{ current_url }}">
+        <button class="secondary">Palauta</button>
+      </form>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+
+{% if pages > 1 %}
+<nav class="pager">
+  {% if page > 1 %}<a href="{{ url_with(page=page - 1) }}">← Edellinen</a>{% endif %}
+  {% if page < pages %}<a href="{{ url_with(page=page + 1) }}">Seuraava →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

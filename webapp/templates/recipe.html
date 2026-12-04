@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ r.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ back }}">← Takaisin</a>
+
+<article class="recipe">
+  <h1>{{ r.name }}</h1>
+  {% if r.status == 'hidden' %}
+    <p class="badge">Merkitty: ei jatkossa</p>
+  {% endif %}
+
+  <p class="meta">
+    {{ r.course or 'Ruokalaji ei tiedossa' }}
+    {% set t = r.total_time_min or ((r.prep_time_min + r.cook_time_min) if r.prep_time_min and r.cook_time_min else None) %}
+    {% if t %} · {{ t|minutes }}{% endif %}
+    {% if r.servings_text %} · {{ r.servings_text|servings }}{% endif %}
+  </p>
+  <p class="meta">Lähde: <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{{ r.source_name }} ↗</a></p>
+
+  {% if d.diets %}
+    <p class="chips">{% for x in d.diets %}<span class="chip">{{ x.diet }}</span>{% endfor %}</p>
+  {% endif %}
+
+  {% if r.image_url %}
+    <img class="photo" src="{{ r.image_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+  {% endif %}
+
+  {% if r.description %}<p class="description">{{ r.description }}</p>{% endif %}
+
+  <section>
+    <h2>Ainekset</h2>
+    {% if d.ingredients %}
+      {% set ns = namespace(group=None) %}
+      <ul class="ingredients">
+      {% for i in d.ingredients %}
+        {% if i.group_name != ns.group %}
+          {% set ns.group = i.group_name %}
+          {% if i.group_name %}<li class="group">{{ i.group_name }}</li>{% endif %}
+        {% endif %}
+        <li><label class="check"><input type="checkbox"> {{ (i.text or i.raw_text)|fi_numbers }}</label></li>
+      {% endfor %}
+      </ul>
+    {% else %}
+      <p class="hint">Lähde ei ilmoita aineksia.</p>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Valmistus</h2>
+    {% if d.steps %}
+      {% set ns2 = namespace(section=None) %}
+      <ol class="steps">
+      {% for s in d.steps %}
+        {% if s.section != ns2.section %}
+          {% set ns2.section = s.section %}
+          {% if s.section %}<li class="group">{{ s.section }}</li>{% endif %}
+        {% endif %}
+        <li>{{ s.text }}</li>
+      {% endfor %}
+      </ol>
+    {% else %}
+      <p class="hint">Ohje: <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">katso alkuperäinen resepti ↗</a></p>
+    {% endif %}
+  </section>
+
+  <section class="actions">
+    {% if r.status == 'hidden' %}
+      <form method="post" action="{{ url_for('restore', recipe_id=r.id) }}">
+        <input type="hidden" name="next" value="{{ current_url }}">
+        <button>Palauta reseptilistaan</button>
+      </form>
+    {% else %}
+      <form method="post" action="{{ url_for('hide', recipe_id=r.id) }}">
+        <input type="hidden" name="next" value="{{ back }}">
+        <button class="secondary">Ei jatkossa</button>
+      </form>
+    {% endif %}
+    <form method="post" action="{{ url_for('delete', recipe_id=r.id) }}"
+          onsubmit="return confirm('Poistetaanko resepti pysyvästi? Kerääjä ei tuo sitä takaisin.');">
+      <input type="hidden" name="next" value="{{ back }}">
+      <button class="danger">Poista pysyvästi</button>
+    </form>
+    <p class="hint">"Ei jatkossa" piilottaa reseptin, ja sen voi palauttaa. Poisto on lopullinen.</p>
+  </section>
+</article>
+{% endblock %}
